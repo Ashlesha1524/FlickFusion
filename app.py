@@ -1,5 +1,6 @@
-import streamlit as st
 import pickle
+import streamlit as st
+import requests
 
 # -------------------- PAGE CONFIG --------------------
 st.set_page_config(page_title="FlickFusion", page_icon="🎬", layout="wide")
@@ -39,22 +40,14 @@ st.markdown("""
     }
 
     .movie-card {
-        background-color: rgba(255,255,255,0.1);
-        padding: 20px;
-        border-radius: 15px;
         text-align: center;
-        margin: 10px;
-        font-weight: bold;
         transition: transform 0.3s ease, box-shadow 0.3s ease;
-        cursor: pointer;
     }
 
     .movie-card:hover {
-        transform: scale(1.1);   /* POP EFFECT 🔥 */
+        transform: scale(1.1);
         box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-        background-color: rgba(255,255,255,0.2);
     }
-
     </style>
 """, unsafe_allow_html=True)
 
@@ -67,43 +60,50 @@ st.markdown("---")
 movies = pickle.load(open('movies.pkl','rb'))
 similarity = pickle.load(open('similarity.pkl','rb'))
 
+# -------------------- OMDb POSTER FUNCTION --------------------
+def fetch_poster(title):
+    url = f"http://www.omdbapi.com/?t={title}&apikey=b643c478"
+    data = requests.get(url).json()
+
+    if data['Response'] == 'True' and data['Poster'] != "N/A":
+        return data['Poster']
+    else:
+        return "https://via.placeholder.com/300x450?text=No+Image"
+
 # -------------------- RECOMMEND FUNCTION --------------------
 def recommend(movie):
-    movie = movie.lower()
-    matches = movies[movies['title'].str.lower().str.contains(movie)]
-    
-    if matches.empty:
-        return ["Movie not found ❌"]
-    
-    index = matches.index[0]
+    index = movies[movies['title'] == movie].index[0]
     distances = sorted(list(enumerate(similarity[index])), reverse=True, key=lambda x: x[1])
-    
-    recommended = []
+
+    names = []
+    posters = []
+
     for i in distances[1:6]:
-        recommended.append(movies.iloc[i[0]].title)
-    
-    return recommended
+        movie_title = movies.iloc[i[0]].title
+        names.append(movie_title)
+        posters.append(fetch_poster(movie_title))
 
-# -------------------- CENTERED SELECTBOX --------------------
-col1, col2, col3 = st.columns([1,2,1])
+    return names, posters
 
-with col2:
-    movie_list = movies['title'].values
-    selected_movie = st.selectbox("🎥 Select a movie", movie_list)
+# -------------------- UI --------------------
+movie_list = movies['title'].values
+
+selected_movie = st.selectbox(
+    "🎥 Select a movie",
+    movie_list
+)
 
 # -------------------- BUTTON --------------------
-st.markdown("###")
-
 if st.button("✨ Recommend"):
-    results = recommend(selected_movie)
+    names, posters = recommend(selected_movie)
 
     st.markdown("## 🎯 Top Recommendations")
-    
+
     cols = st.columns(5)
 
-    for i in range(len(results)):
+    for i in range(5):
         with cols[i]:
-            st.markdown(
-                f"<div class='movie-card'>{results[i]}</div>",
-                unsafe_allow_html=True
-            )
+            st.markdown("<div class='movie-card'>", unsafe_allow_html=True)
+            st.image(posters[i])
+            st.markdown(f"**{names[i]}**")
+            st.markdown("</div>", unsafe_allow_html=True)
