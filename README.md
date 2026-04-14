@@ -1,5 +1,11 @@
 # 🎬 FlickFusion - Movie Recommendation System
 
+## 🌐 Live Demo
+
+👉 [Click here to view the app 🚀](https://flickfusion-evstpgkjyfzmgnzqvozlc9.streamlit.app)
+
+---
+
 FlickFusion is a content-based movie recommendation system that suggests similar movies based on user selection. It uses Natural Language Processing (NLP) and cosine similarity to provide accurate recommendations.
 
 ---
@@ -10,6 +16,7 @@ FlickFusion is a content-based movie recommendation system that suggests similar
 * 🔍 Smart search with partial matching
 * 🎨 Clean and interactive UI using Streamlit
 * ⚡ Fast recommendations using precomputed similarity matrix
+* 🖼️ Movie posters using OMDb API
 
 ---
 
@@ -20,6 +27,7 @@ FlickFusion is a content-based movie recommendation system that suggests similar
 * Scikit-learn (TF-IDF Vectorizer)
 * NLP (stemming, text processing)
 * Streamlit (for UI)
+* OMDb API (for movie posters)
 
 ---
 
@@ -56,19 +64,18 @@ FlickFusion/
 
 ## 📌 Future Improvements
 
-* 🎬 Add movie posters using TMDB API
-* 🌐 Deploy on cloud for public access
+* 🎬 Improve UI animations
 * ⭐ Add ratings and filters
+* 🔍 Advanced search & recommendations
 
 ---
 
 ## 👩‍💻 Author
 
-Developed by [Your Name]
+Developed by **Ashlesha Mishra**
 
 ---
 
 ## 💡 Note
 
 This project is built for learning and demonstration purposes and can be extended further for real-world applications.
-# FlickFusion
